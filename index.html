@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Ledgerly — Personal Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Ledgerly home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M7 23.5V8.7l9-4.2 9 4.2v14.8l-9 4.1-9-4.1Z"/><path d="m7.5 9 8.5 4 8.5-4M16 13v14"/></svg>
+        </span>
+        <span>ledgerly<span class="brand-period">.</span></span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" data-page="dashboard">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+          <span>Overview</span>
+        </a>
+        <a class="nav-link" href="#transactions" data-page="transactions">
+          <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>Transactions</span>
+          <span class="nav-count" id="nav-transaction-count">0</span>
+        </a>
+        <a class="nav-link" href="#insights" data-page="insights">
+          <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/></svg>
+          <span>Insights</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="privacy-note">
+          <span class="privacy-icon"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+          <div><strong>Your data stays yours</strong><span>Saved privately on this device</span></div>
+        </div>
+        <a class="profile-link" href="#profile" data-page="profile">
+          <span class="avatar" aria-hidden="true">BC</span>
+          <span class="profile-copy"><strong>Bhuvnesh Chaudhary</strong><span>Personal account</span></span>
+          <svg class="chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-divider">/</span><strong id="page-breadcrumb">Overview</strong></div>
+        <div class="topbar-actions">
+          <span class="local-status"><span class="status-dot"></span>Data stored locally</span>
+          <button class="button button-primary button-small" id="top-import">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+            Import CSV
+          </button>
+          <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="page-section active" id="page-dashboard" aria-labelledby="dashboard-title">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" id="today-label">YOUR MONEY, AT A GLANCE</p>
+              <h1 id="dashboard-title">Good to see you, Bhuvnesh <span class="wave">✦</span></h1>
+              <p class="heading-subtitle">A clear picture of where your money is going.</p>
+            </div>
+            <button class="button button-outline" id="export-button">
+              <svg viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M5 19h14"/></svg>
+              Export CSV
+            </button>
+          </div>
+
+          <div class="summary-grid">
+            <article class="summary-card">
+              <div class="card-topline"><span class="summary-label">Total income</span><span class="metric-icon income-icon"><svg viewBox="0 0 24 24"><path d="M12 19V5m0 0L6 11m6-6 6 6"/></svg></span></div>
+              <div class="metric-value" id="total-income">$0.00</div>
+              <div class="metric-foot"><span class="metric-caption">Across all transactions</span></div>
+            </article>
+            <article class="summary-card">
+              <div class="card-topline"><span class="summary-label">Total expenses</span><span class="metric-icon expense-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14m0 0 6-6m-6 6-6-6"/></svg></span></div>
+              <div class="metric-value" id="total-expenses">$0.00</div>
+              <div class="metric-foot"><span class="metric-caption">Across all transactions</span></div>
+            </article>
+            <article class="summary-card">
+              <div class="card-topline"><span class="summary-label">Net savings</span><span class="metric-icon savings-icon"><svg viewBox="0 0 24 24"><path d="M4 15.5 9.5 10l4 4L20 7.5"/><path d="M14 7.5h6v6"/></svg></span></div>
+              <div class="metric-value" id="total-savings">$0.00</div>
+              <div class="metric-foot"><span class="metric-caption" id="savings-caption">Income minus expenses</span></div>
+            </article>
+            <article class="summary-card">
+              <div class="card-topline"><span class="summary-label">Transactions</span><span class="metric-icon count-icon"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span></div>
+              <div class="metric-value" id="total-transactions">0</div>
+              <div class="metric-foot"><span class="metric-caption">Imported records</span></div>
+            </article>
+          </div>
+
+          <div class="content-grid analytics-grid">
+            <article class="panel spending-panel">
+              <div class="panel-heading">
+                <div><h2>Spending overview</h2><p class="panel-subtitle">Track your expenses over time</p></div>
+                <div class="segmented-control" role="group" aria-label="Spending chart interval">
+                  <button class="segment active" data-range="daily">Daily</button>
+                  <button class="segment" data-range="weekly">Weekly</button>
+                  <button class="segment" data-range="monthly">Monthly</button>
+                </div>
+              </div>
+              <div class="chart-wrap overview-chart-wrap"><canvas id="spending-chart" aria-label="Spending overview chart"></canvas><div class="chart-empty" id="spending-empty">Import a CSV to see your spending trend.</div></div>
+            </article>
+            <article class="panel category-panel">
+              <div class="panel-heading"><div><h2>Spending by category</h2><p class="panel-subtitle">Where your expenses go</p></div><span class="period-tag">ALL TIME</span></div>
+              <div class="chart-wrap doughnut-wrap"><canvas id="category-chart" aria-label="Spending by category chart"></canvas><div class="chart-empty" id="category-empty">Your categories will appear here.</div></div>
+              <div class="category-legend" id="category-legend"></div>
+            </article>
+          </div>
+
+          <div class="content-grid lower-grid">
+            <article class="panel monthly-panel">
+              <div class="panel-heading"><div><h2>Monthly cash flow</h2><p class="panel-subtitle">Income compared with expenses</p></div><span class="period-tag">BY MONTH</span></div>
+              <div class="chart-wrap small-chart-wrap"><canvas id="cashflow-chart" aria-label="Monthly income and expenses chart"></canvas><div class="chart-empty" id="cashflow-empty">Import transactions to compare cash flow.</div></div>
+              <div class="chart-key"><span><i class="key-dot key-income"></i>Income</span><span><i class="key-dot key-expense"></i>Expenses</span></div>
+            </article>
+            <article class="panel budget-panel">
+              <div class="panel-heading"><div><h2>Monthly budget</h2><p class="panel-subtitle" id="budget-period">Set a limit for this month</p></div><button class="text-button" id="edit-budget">Set budget</button></div>
+              <div class="budget-main"><div class="budget-amount"><strong id="budget-spent">$0.00</strong><span>spent</span></div><span class="budget-total" id="budget-total">of $0.00</span></div>
+              <div class="progress-track"><div class="progress-fill" id="budget-progress"></div></div>
+              <div class="budget-foot"><span id="budget-left">Set a monthly budget to track progress.</span><span id="budget-percent"></span></div>
+              <div class="insight-callout"><span class="insight-spark">✦</span><p id="budget-insight">Your spending insights will show here once you import transactions.</p></div>
+            </article>
+          </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-heading"><div><h2>Recent transactions</h2><p class="panel-subtitle">Your latest activity</p></div><a class="text-button" href="#transactions" data-page="transactions">View all <span aria-hidden="true">→</span></a></div>
+            <div class="table-wrap">
+              <table class="transactions-table">
+                <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>STATUS</th><th class="amount-heading">AMOUNT</th></tr></thead>
+                <tbody id="recent-transactions"></tbody>
+              </table>
+              <div class="empty-state" id="recent-empty"><span class="empty-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span><strong>No transactions yet</strong><span>Import your bank CSV to get started.</span><button class="text-button" id="empty-import">Import your first CSV →</button></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="page-section" id="page-transactions" aria-labelledby="transactions-title">
+          <div class="page-heading">
+            <div><p class="eyebrow">YOUR ACTIVITY</p><h1 id="transactions-title">Transactions</h1><p class="heading-subtitle">Search, filter, and review your imported activity.</p></div>
+            <button class="button button-primary" id="transactions-import"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>Import CSV</button>
+          </div>
+          <article class="panel all-transactions-panel">
+            <div class="filters-row">
+              <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="transaction-search" type="search" placeholder="Search transactions..." aria-label="Search transactions"></label>
+              <label class="filter-field"><span>Date from</span><input id="date-from" type="date" aria-label="Date from"></label>
+              <label class="filter-field"><span>Date to</span><input id="date-to" type="date" aria-label="Date to"></label>
+              <label class="filter-field category-filter"><span>Category</span><select id="category-filter" aria-label="Filter by category"><option value="">All categories</option><option>Food</option><option>Shopping</option><option>Travel</option><option>Bills</option><option>Education</option><option>Entertainment</option><option>Others</option></select></label>
+              <button class="button button-outline reset-button" id="reset-filters">Reset</button>
+            </div>
+            <div class="anomaly-banner" id="anomaly-banner" hidden><span class="anomaly-mark">!</span><span id="anomaly-message"></span><button class="text-button" id="show-anomalies">Review flagged</button></div>
+            <div class="table-wrap all-table-wrap">
+              <table class="transactions-table">
+                <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>ANOMALY CHECK</th><th class="amount-heading">AMOUNT</th></tr></thead>
+                <tbody id="transactions-body"></tbody>
+              </table>
+              <div class="empty-state" id="transactions-empty"><span class="empty-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span><strong id="transaction-empty-title">No transactions yet</strong><span id="transaction-empty-copy">Import a CSV file to see your activity here.</span></div>
+            </div>
+            <div class="table-footer"><span id="table-count">0 transactions</span><button class="text-button" id="table-export">Export CSV</button></div>
+          </article>
+        </section>
+
+        <section class="page-section" id="page-insights" aria-labelledby="insights-title">
+          <div class="page-heading"><div><p class="eyebrow">UNDERSTAND YOUR HABITS</p><h1 id="insights-title">Insights</h1><p class="heading-subtitle">A few useful signals from your transaction history.</p></div></div>
+          <div class="insight-cards">
+            <article class="panel insight-card"><span class="insight-card-icon blue-insight"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16"/><path d="m7 14 4-4 3 3 5-6"/></svg></span><span class="summary-label">Top spending category</span><strong id="top-category-insight">Not enough data</strong><p id="top-category-copy">Import transactions to see your leading expense category.</p></article>
+            <article class="panel insight-card"><span class="insight-card-icon green-insight"><svg viewBox="0 0 24 24"><path d="M12 19V5m0 0L6 11m6-6 6 6"/></svg></span><span class="summary-label">Savings rate</span><strong id="savings-rate-insight">—</strong><p id="savings-rate-copy">Calculated from your recorded income and expenses.</p></article>
+            <article class="panel insight-card"><span class="insight-card-icon amber-insight"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span><span class="summary-label">Needs a closer look</span><strong id="anomaly-insight">No flags</strong><p id="anomaly-insight-copy">High-value and duplicate transactions are checked automatically.</p></article>
+          </div>
+          <div class="content-grid insights-grid">
+            <article class="panel insight-detail"><div class="panel-heading"><div><h2>Spending breakdown</h2><p class="panel-subtitle">Expense totals by category</p></div></div><div id="insights-breakdown" class="breakdown-list"></div></article>
+            <article class="panel insight-detail"><div class="panel-heading"><div><h2>About anomaly checks</h2><p class="panel-subtitle">Simple rules, clear context</p></div></div><p class="plain-copy">A transaction is flagged when its amount is more than three times the median transaction amount, or when the date, description, amount, and type match another record. These are review prompts, not proof of fraud.</p><div class="anomaly-definition"><span class="definition-dot high-dot"></span><div><strong>Unusually high</strong><span>Compared with your imported transaction history.</span></div></div><div class="anomaly-definition"><span class="definition-dot duplicate-dot"></span><div><strong>Possible duplicate</strong><span>Same date, description, amount, and transaction type.</span></div></div></article>
+          </div>
+        </section>
+
+        <section class="page-section" id="page-profile" aria-labelledby="profile-title">
+          <div class="page-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h1 id="profile-title">Profile</h1><p class="heading-subtitle">Your personal workspace details.</p></div></div>
+          <article class="panel profile-panel">
+            <span class="profile-photo" aria-label="Profile photo placeholder for Bhuvnesh Chaudhary">BC</span>
+            <div class="profile-details"><span class="summary-label">PROFILE</span><h2>Bhuvnesh Chaudhary</h2><p id="profile-email">Email not provided</p><span class="profile-local"><i class="status-dot"></i>Personal account · data saved on this device</span></div>
+          </article>
+          <article class="panel profile-note-panel"><span class="privacy-icon"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><h2>Privacy first</h2><p>Your transactions are stored only in this browser's local storage. No account connection or bank credentials are required. You can clear saved data from your browser settings.</p></div></article>
+        </section>
+
+        <footer class="footer"><span>Ledgerly · Personal finance, made clear.</span><span>Private by design</span></footer>
+      </div>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="modal-overlay" id="budget-dialog" hidden>
+          <section class="budget-dialog" role="dialog" aria-modal="true" aria-labelledby="budget-dialog-title">
+            <div class="dialog-heading">
+              <div><p class="eyebrow">MONTHLY PLANNING</p><h2 id="budget-dialog-title">Set your budget</h2></div>
+              <button class="icon-button dialog-close" id="budget-cancel" aria-label="Close dialog">×</button>
+            </div>
+            <p class="dialog-copy">Choose a monthly spending limit. Your current-month expenses will be compared against it.</p>
+            <form id="budget-form">
+              <label class="budget-input-label" for="budget-input">Monthly budget <span>(INR)</span></label>
+              <div class="budget-input-wrap"><span>₹</span><input id="budget-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 25000" required></div>
+              <div class="dialog-actions">
+                <button type="button" class="text-button clear-budget-button" id="clear-budget">Clear budget</button>
+                <div><button type="button" class="button button-outline" id="budget-cancel-secondary">Cancel</button><button type="submit" class="button button-primary">Save budget</button></div>
+              </div>
+            </form>
+          </section>
+        </div>
+    <div class="mobile-scrim" id="mobile-scrim"></div>
+  </div>
+</body>
+</html>
